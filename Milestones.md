@@ -255,7 +255,7 @@ Temadan sapmayan, planı güçlendiren küçük kararlar:
 
 | Milestone | Durum | Not |
 |---|---|---|
-| M0 Temel Altyapı | 🟨 Devam ediyor | Kod yazıldı; Node.js kurulu olmadığı için henüz çalıştırılıp doğrulanmadı |
+| M0 Temel Altyapı | ✅ Tamam | Build temiz; headless ekran görüntüsüyle yerleşim doğrulandı |
 | M1 Sokak Omurgası | ⬜ Başlamadı | |
 | M2 Bina Cephesi | ⬜ Başlamadı | |
 | M3 Neon Kimliği | ⬜ Başlamadı | |
