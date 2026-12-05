@@ -10,6 +10,7 @@ applyEdgeFade(); // fog chunk yaması: materyaller derlenmeden önce
 import { createSea } from './world/sea.js';
 import { createPier } from './world/pier.js';
 import { createBoats } from './world/boats.js';
+import { createTraffic } from './traffic/trafficSystem.js';
 import { createGround } from './world/ground.js';
 import { createBuildings } from './world/buildings.js';
 import { createNeonSigns } from './world/neonSigns.js';
@@ -92,6 +93,9 @@ scene.add(sea.mesh);
 scene.add(createPier().group);
 const boats = createBoats();
 scene.add(boats.group);
+const traffic = createTraffic();
+scene.add(traffic.group);
+window.__traffic = traffic; // debug / soak testi
 
 // --- Resize ---
 window.addEventListener('resize', () => {
@@ -116,6 +120,28 @@ if (DEBUG) {
   gui.add(info, 'triangles').listen().disable();
   window.__info = info;
   gui.add(neon.state, 'flicker').name('neon flicker');
+  gui.add(traffic.state, 'density', 0.3, 2.5, 0.1).name('traffic density');
+}
+
+// Soak testi (?debug&soak=<saniye>): sahne çizmeden trafiği hızlandırıp çarpışma/havuz sızıntısı kontrolü
+const soakSec = Number(new URLSearchParams(location.search).get('soak'));
+if (DEBUG && soakSec > 0) {
+  let minGap = Infinity, maxActive = 0, spawned = 0, prev = 0;
+  for (let i = 0; i < soakSec * 10; i++) {
+    traffic.tick(0.1, i * 0.1);
+    minGap = Math.min(minGap, traffic.minGap());
+    const st = traffic.stats();
+    maxActive = Math.max(maxActive, st.active);
+    if (st.active > prev) spawned += st.active - prev;
+    prev = st.active;
+  }
+  const st = traffic.stats();
+  const msg = `SOAK ${soakSec}s minGap=${minGap.toFixed(2)} maxActive=${maxActive} active=${st.active}/${st.total} perLane=${st.perLane.join(',')} geo=${renderer.info.memory.geometries} tex=${renderer.info.memory.textures}`;
+  document.title = msg;
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;left:8px;bottom:8px;color:#0f0;font:14px monospace;background:#000a;padding:6px;z-index:9';
+  el.textContent = msg;
+  document.body.appendChild(el);
 }
 
 // --- Döngü ---
@@ -137,6 +163,7 @@ function frame() {
   sky.update(elapsed);
   sea.update(elapsed);
   boats.update(elapsed);
+  traffic.tick(dt, elapsed);
   controls.update();
   renderer.render(scene, camera);
   if (stats) {

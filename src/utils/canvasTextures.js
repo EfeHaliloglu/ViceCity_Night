@@ -353,3 +353,25 @@ export function getWood() {
     return toTexture(c);
   });
 }
+
+/** Far huzmesi: üstte (yakın) parlak/dar, altta (uzak) geniş ve sönük */
+export function getBeam() {
+  return cached('beam', () => {
+    const W = 64, H = 128;
+    const [c, ctx] = makeCanvas(W, H);
+    const img = ctx.createImageData(W, H);
+    for (let y = 0; y < H; y++) {
+      const t = y / (H - 1); // 0 yakın, 1 uzak
+      const half = 0.22 + 0.78 * t; // genişlik
+      for (let x = 0; x < W; x++) {
+        const u = Math.abs((x / (W - 1)) * 2 - 1) / half;
+        const a = Math.max(0, 1 - u * u) * Math.pow(1 - t, 1.6);
+        const i = (y * W + x) * 4;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
+        img.data[i + 3] = Math.round(255 * Math.min(1, a));
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return toTexture(c, { repeat: false });
+  });
+}
