@@ -302,3 +302,15 @@ export function getManhole() {
     return toTexture(c, { repeat: false });
   });
 }
+
+/** Jaluzi: yatay çizgili, alfa testli (aralıklardan yanık pencere görünür) */
+export function getBlinds() {
+  return cached('blinds', () => {
+    const [c, ctx] = makeCanvas(32, 64);
+    ctx.fillStyle = '#fff';
+    for (let y = 0; y < 64; y += 8) ctx.fillRect(0, y, 32, 5);
+    const t = toTexture(c, { repeat: false });
+    t.colorSpace = THREE.NoColorSpace;
+    return t;
+  });
+}

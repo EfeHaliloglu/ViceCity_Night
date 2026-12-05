@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CAMERA, RENDERER, TIMING } from './config.js';
 import { createPlaceholders } from './world/placeholders.js';
 import { createGround } from './world/ground.js';
+import { createBuildings } from './world/buildings.js';
 import { createEnvironment } from './world/envMap.js';
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -59,6 +60,9 @@ scene.add(moon);
 scene.environment = createEnvironment(renderer);
 scene.environmentIntensity = 0.5;
 scene.add(createGround());
+const buildings = createBuildings();
+scene.add(buildings.group);
+window.__buildingInfo = buildings.info; // M3 (neon tabelalar) için
 scene.add(createPlaceholders());
 
 // --- Resize ---
