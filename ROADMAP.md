@@ -41,7 +41,7 @@ Renderer ayarları:
 ## 2. Klasör Yapısı
 
 ```
-neon-sahil/
+vicecity/
 ├─ index.html
 ├─ package.json
 ├─ ROADMAP.md
@@ -374,7 +374,7 @@ Detay yoğunluğunu artıran, temadan sapmayan ekler:
 
 ```
 Bu klasördeki ROADMAP.md dosyasını baştan sona oku. Three.js + Vite ile
-"Neon Sahil" adlı Vice City temalı gece sahnesini bu yol haritasına göre
+"ViceCity" adlı Vice City temalı gece sahnesini bu yol haritasına göre
 inşa edeceksin.
 
 Kurallar:

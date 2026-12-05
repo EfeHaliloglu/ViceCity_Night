@@ -1,5 +1,5 @@
 {
-  "name": "neon-sahil",
+  "name": "vicecity",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "build:single": "vite build --mode single && node -e \"require('fs').renameSync('dist-single/index.html','dist-single/NeonSahil.html')\""
+    "build:single": "vite build --mode single && node -e \"require('fs').renameSync('dist-single/index.html','dist-single/ViceCity.html')\""
   },
   "dependencies": {
     "lil-gui": "^0.20.0",
