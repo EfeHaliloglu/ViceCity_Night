@@ -5,6 +5,7 @@ import { CAMERA, RENDERER, TIMING } from './config.js';
 import { createPlaceholders } from './world/placeholders.js';
 import { createGround } from './world/ground.js';
 import { createBuildings } from './world/buildings.js';
+import { createNeonSigns } from './world/neonSigns.js';
 import { createEnvironment } from './world/envMap.js';
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -62,7 +63,8 @@ scene.environmentIntensity = 0.5;
 scene.add(createGround());
 const buildings = createBuildings();
 scene.add(buildings.group);
-window.__buildingInfo = buildings.info; // M3 (neon tabelalar) için
+const neon = createNeonSigns(buildings.info);
+scene.add(neon.group);
 scene.add(createPlaceholders());
 
 // --- Resize ---
@@ -87,11 +89,13 @@ if (DEBUG) {
   gui.add(info, 'calls').listen().disable();
   gui.add(info, 'triangles').listen().disable();
   window.__info = info;
+  gui.add(neon.state, 'flicker').name('neon flicker');
 }
 
 // --- Döngü ---
 const clock = new THREE.Clock();
 let running = true;
+let elapsed = 0;
 document.addEventListener('visibilitychange', () => {
   running = !document.hidden;
   if (running) clock.getDelta(); // birikmiş zamanı at
@@ -101,7 +105,8 @@ function frame() {
   requestAnimationFrame(frame);
   if (!running) return;
   const dt = Math.min(clock.getDelta(), TIMING.maxDelta);
-  void dt; // sonraki milestone'lar (trafik, animasyon) kullanacak
+  elapsed += dt;
+  neon.update(elapsed);
   controls.update();
   renderer.render(scene, camera);
   if (stats) {

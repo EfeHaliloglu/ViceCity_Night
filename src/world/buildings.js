@@ -333,8 +333,8 @@ function buildBuilding(spec, X0, ctx) {
   let finX = null;
   if (has('fin')) {
     finX = X0 + w * (towerZone && spec.tower === 'left' ? 0.62 : 0.3);
-    fac.ext(finX - 0.55, finX + 0.55, roofY, roofY + 5.2, F - 0.25, F + 0.28, shade(col, 0.95));
-    fac.ext(finX - 0.62, finX + 0.62, roofY + 5.2, roofY + 5.35, F - 0.3, F + 0.34, trim);
+    fac.ext(finX - 0.75, finX + 0.75, roofY, roofY + 5.2, F - 0.25, F + 0.28, shade(col, 0.95));
+    fac.ext(finX - 0.82, finX + 0.82, roofY + 5.2, roofY + 5.35, F - 0.3, F + 0.34, trim);
   }
   roofProps();
 

@@ -258,7 +258,7 @@ Temadan sapmayan, planı güçlendiren küçük kararlar:
 | M0 Temel Altyapı | ✅ Tamam | Build temiz; headless ekran görüntüsüyle yerleşim doğrulandı |
 | M1 Sokak Omurgası | ✅ Tamam | Draw call 21 (<40); asfalt+ıslak birikinti, çizgiler, zebra, bordür, kaldırımlar, duvar/korkuluk, rögar/ızgara; headless ekran görüntüsüyle doğrulandı |
 | M2 Bina Cephesi | ✅ Tamam | 8 bina + 2 ara sokak; bina draw call ~6 (toplam 23 < 80), 49k üçgen; gerçek pencere derinliği, kavisli balkon, yuvarlak kule, tente, dükkan iç mekânları. Tabela slotları M3 için `window.__buildingInfo` içinde |
-| M3 Neon Kimliği | ⬜ Başlamadı | |
+| M3 Neon Kimliği | ✅ Tamam | 12+ canvas tabela (harf bazlı shader animasyonu: bozuk harf, sıralı yanma, pembe↔camgöbeği), 4 tüp figür (flamingo, 2 palmiye, kokteyl), montaj braketleri, OPEN/VACANCY, 6 gerçek PointLight + sahte glow decal; draw call ~30-42 |
 | M4 Gece Atmosferi | ⬜ Başlamadı | |
 | M5 Deniz Cephesi | ⬜ Başlamadı | |
 | M6 Canlı Sokak | ⬜ Başlamadı | |
