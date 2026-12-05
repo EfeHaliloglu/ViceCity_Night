@@ -1,4 +1,4 @@
-# 🌴 VICECITY
+# 🌴 Vice City
 
 80'ler Vice City / Miami temalı, Three.js ile **tamamen prosedürel** gece sahil dioraması. Harici model, resim veya font yok; her şey kodla üretilir.
 
