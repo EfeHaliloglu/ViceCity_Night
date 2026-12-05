@@ -62,3 +62,7 @@ export const RENDERER = {
 export const TIMING = {
   maxDelta: 0.1, // sekmeye dönünce nesneler ışınlanmasın
 };
+
+// Ay: deniz tarafında (+Z), alçakta. Yön birim vektör değil; kullanan normalize eder.
+export const MOON = { dir: [0.32, 0.27, 0.9], distance: 135 };
+export const FOG = { color: 0x14081f, density: 0.0065 };

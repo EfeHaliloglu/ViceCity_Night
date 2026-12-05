@@ -1,7 +1,12 @@
 // main.js: yalnızca kurulum ve döngü.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { CAMERA, RENDERER, TIMING } from './config.js';
+import { CAMERA, RENDERER, TIMING, FOG, MOON } from './config.js';
+import { applyEdgeFade } from './world/edgeFade.js';
+import { createSky, moonDirection } from './world/sky.js';
+import { createStreetProps } from './world/streetProps.js';
+
+applyEdgeFade(); // fog chunk yaması: materyaller derlenmeden önce
 import { createPlaceholders } from './world/placeholders.js';
 import { createGround } from './world/ground.js';
 import { createBuildings } from './world/buildings.js';
@@ -51,15 +56,27 @@ if (DEBUG && camParam) {
 }
 controls.update();
 
-// --- M0 geçici ışık (M4'te gerçek gece aydınlatmasıyla değişecek) ---
-scene.add(new THREE.HemisphereLight(0x8a7fb0, 0x101828, 1.2));
-const moon = new THREE.DirectionalLight(0xdfe8ff, 1.5);
-moon.position.set(-20, 40, 50);
-scene.add(moon);
+// --- Gece aydınlatması ---
+scene.fog = new THREE.FogExp2(FOG.color, FOG.density);
+scene.add(new THREE.HemisphereLight(0x3a2a6a, 0x0a1224, 0.55));
+const moonLight = new THREE.DirectionalLight(0x9fb4ff, 1.0);
+moonLight.position.copy(moonDirection()).multiplyScalar(80);
+moonLight.target.position.set(0, 0, 0);
+moonLight.castShadow = true; // sahnedeki tek gölge ışığı
+moonLight.shadow.mapSize.set(2048, 2048);
+Object.assign(moonLight.shadow.camera, { left: -80, right: 80, top: 50, bottom: -50, near: 1, far: 220 });
+moonLight.shadow.bias = -0.0004;
+moonLight.shadow.normalBias = 0.06;
+scene.add(moonLight, moonLight.target);
+void MOON;
 
 // --- Dünya ---
 scene.environment = createEnvironment(renderer);
-scene.environmentIntensity = 0.5;
+scene.environmentIntensity = 0.3;
+const sky = createSky();
+scene.add(sky.group);
+const props = createStreetProps();
+scene.add(props.group);
 scene.add(createGround());
 const buildings = createBuildings();
 scene.add(buildings.group);
@@ -107,6 +124,8 @@ function frame() {
   const dt = Math.min(clock.getDelta(), TIMING.maxDelta);
   elapsed += dt;
   neon.update(elapsed);
+  props.update(elapsed);
+  sky.update(elapsed);
   controls.update();
   renderer.render(scene, camera);
   if (stats) {
