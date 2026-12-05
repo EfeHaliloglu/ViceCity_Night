@@ -71,3 +71,31 @@ export class GeoBatch {
     return merged;
   }
 }
+
+// --- M7 yardımcıları ---
+GeoBatch.prototype.absorb = function (other, matrix) {
+  for (const g of other.geos) {
+    if (matrix) g.applyMatrix4(matrix);
+    this.geos.push(g);
+  }
+  other.geos = [];
+};
+
+/** a→b arasında ince silindir (boru, çerçeve, küçük parçalar) */
+export function strut(batch, a, b, r, color, sides = 6) {
+  const d = new THREE.Vector3().subVectors(b, a);
+  const len = d.length();
+  if (len < 1e-5) return;
+  const g = new THREE.CylinderGeometry(r, r, len, sides);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1)));
+  batch._push(g, color);
+}
+
+/** a→b arasında sarkan ip/halat */
+export function rope(batch, a, b, sag, r, color) {
+  const mid = a.clone().add(b).multiplyScalar(0.5);
+  mid.y -= sag;
+  const curve = new THREE.CatmullRomCurve3([a, mid, b]);
+  batch._push(new THREE.TubeGeometry(curve, 8, r, 5), color);
+}

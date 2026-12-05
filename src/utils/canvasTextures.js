@@ -375,3 +375,45 @@ export function getBeam() {
     return toTexture(c, { repeat: false });
   });
 }
+
+/** Palmiye gövdesi: yatay halkalı kabuk (gri tonlu, renk vertex/instance'tan) */
+export function getPalmBark() {
+  return cached('palmBark', () => {
+    const W = 64, H = 64;
+    const rng = createRng(1212);
+    const [c, ctx] = makeCanvas(W, H);
+    ctx.fillStyle = '#b0a090';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#4a4036';
+    ctx.fillRect(0, 0, W, 7); // halka çizgisi
+    ctx.fillStyle = 'rgba(40,30,20,0.35)';
+    ctx.fillRect(0, 7, W, 5);
+    for (let i = 0; i < 40; i++) {
+      ctx.fillStyle = `rgba(${rng.int(60, 120)},${rng.int(50, 100)},${rng.int(40, 80)},0.3)`;
+      ctx.fillRect(rng.range(0, W), rng.range(8, H), rng.range(1, 4), rng.range(2, 12));
+    }
+    addNoise(ctx, W, H, rng, 18);
+    return toTexture(c);
+  });
+}
+
+/** Gökdelen cephesi: koyu cam ızgarası + seyrek yanık pencereler */
+export function getTowerFacade() {
+  return cached('towerFacade', () => {
+    const W = 256, H = 512, cols = 10, rows = 26;
+    const rng = createRng(1313);
+    const [c, ctx] = makeCanvas(W, H);
+    ctx.fillStyle = '#0d0a18';
+    ctx.fillRect(0, 0, W, H);
+    const cw = W / cols, ch = H / rows;
+    const lit = ['#ffc062', '#6ab4ff', '#ff5fb0', '#ffe2a0'];
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const on = rng.chance(0.06);
+        ctx.fillStyle = on ? lit[rng.int(0, lit.length - 1)] : (rng.chance(0.5) ? '#16122a' : '#120f22');
+        ctx.fillRect(i * cw + 3, j * ch + 4, cw - 6, ch - 8);
+      }
+    }
+    return toTexture(c);
+  });
+}

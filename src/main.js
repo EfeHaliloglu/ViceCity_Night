@@ -10,6 +10,9 @@ applyEdgeFade(); // fog chunk yaması: materyaller derlenmeden önce
 import { createSea } from './world/sea.js';
 import { createPier } from './world/pier.js';
 import { createBoats } from './world/boats.js';
+import { createPalms } from './world/palms.js';
+import { createStreetFurniture } from './world/streetFurniture.js';
+import { createBackdrop } from './world/backdrop.js';
 import { createTraffic } from './traffic/trafficSystem.js';
 import { createGround } from './world/ground.js';
 import { createBuildings } from './world/buildings.js';
@@ -93,6 +96,11 @@ scene.add(sea.mesh);
 scene.add(createPier().group);
 const boats = createBoats();
 scene.add(boats.group);
+const palms = createPalms();
+scene.add(palms.group);
+scene.add(createStreetFurniture(buildings.info).group);
+const backdrop = createBackdrop();
+scene.add(backdrop.group);
 const traffic = createTraffic();
 scene.add(traffic.group);
 window.__traffic = traffic; // debug / soak testi
@@ -164,6 +172,8 @@ function frame() {
   sea.update(elapsed);
   boats.update(elapsed);
   traffic.tick(dt, elapsed);
+  palms.update(elapsed);
+  backdrop.update(elapsed);
   controls.update();
   renderer.render(scene, camera);
   if (stats) {

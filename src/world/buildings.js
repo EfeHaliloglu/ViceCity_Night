@@ -199,7 +199,7 @@ function buildAlley(x0, x1, { fac, rng }) {
   fac.ext(x0, x1, -0.05, 0.12, back, F, dk); // zemin
   fac.ext(x0, x1, 0, 11, back - 0.2, back, 0x1b1822); // arka duvar
   // çöp konteyneri (yeşil + kapak)
-  const cx = x0 + 1.6;
+  const cx = x0 + 0.4;
   fac.ext(cx, cx + 1.9, 0.12, 1.25, F - 4.2, F - 3.3, 0x2f6a44);
   fac.ext(cx - 0.05, cx + 1.95, 1.25, 1.33, F - 4.25, F - 3.25, 0x234d33);
   // kasalar

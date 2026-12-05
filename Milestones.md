@@ -262,7 +262,7 @@ Temadan sapmayan, planı güçlendiren küçük kararlar:
 | M4 Gece Atmosferi | ✅ Tamam | Gradyan kubbe + 900 parıldayan yıldız + halo'lu ay; tek gölge ışığı (ay DirectionalLight); 19 retro sokak lambası (InstancedMesh) + ışık havuzları + halo + böcek partikülleri; 4 SpotLight (toplam gerçek ışık 10); FogExp2 + sahne kenarlarında siyaha erime (fog chunk yaması); draw call ~56-62 |
 | M5 Deniz Cephesi | ✅ Tamam | Shader deniz (3 dalga, Fresnel+gökyüzü, ay yansıma yolu, neon/lamba yansıma şeritleri, duvar köpüğü, kenar erimesi); ahşap iskele (instanced tahta/kazık, halat korkuluk, T-baş, kulübe, bank, lamba, can simidi); BOAT RENTALS kapısı + neon oklar; 4 tekne (hız teknesi iskelede, yat açıkta, kayık, seyir halinde cruiser + seyir fenerleri) pitch/roll/heave ile; draw call ~70-75, 126k üçgen |
 | M6 Canlı Sokak | ✅ Tamam | 4 prosedürel araç tipi (kama spor, cabrio, kutu sedan, taksi) instanced havuz (24 yuva), dönen tekerlekler (tek instanced mesh), far huzmesi/stop parıltısı/gölge lekesi, IDM takip modeli; 1 saatlik simülasyon soak: min aralık 11.8 m (çarpışma yok), aynı anda ≤8 araç, havuz sabit; draw call ~71-92, ~150k üçgen |
-| M7 Yoğunluk & Tema Ekleri | ⬜ Başlamadı | |
+| M7 Yoğunluk & Tema Ekleri | ✅ Tamam | 10 + 2 saksı palmiye (halkalı gövde, yelpaze yaprak, vertex shader rüzgârı, dipte pembe/mor aşağıdan aydınlatma); telefon kulübesi (içi aydınlık), musluk, çöp kovası, gazete otomatı, bank, kadife ip + kırmızı halı, kafe masaları, park etmiş araç, scooter, bisiklet, kum şeridi + cankurtaran kulübesi, ara sokak yangın merdiveni; opsiyonel: uzak gökdelen silüetleri + yavaş geçen uçak; draw call ~75-106, ~178k üçgen |
 | M8 Sinematik Cila | ⬜ Başlamadı | |
 | M9 Optimizasyon & Teslim | ⬜ Başlamadı | |
 
