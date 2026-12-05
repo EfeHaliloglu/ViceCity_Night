@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CAMERA, RENDERER, TIMING } from './config.js';
 import { createPlaceholders } from './world/placeholders.js';
+import { createGround } from './world/ground.js';
+import { createEnvironment } from './world/envMap.js';
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
 
@@ -36,6 +38,15 @@ controls.enableDamping = true;
 controls.minDistance = CAMERA.minDistance;
 controls.maxDistance = CAMERA.maxDistance;
 controls.maxPolarAngle = CAMERA.maxPolarAngle;
+// Debug: ?cam=x,y,z,tx,ty,tz ile kamerayı ayarla (ekran görüntüleri için)
+const camParam = new URLSearchParams(location.search).get('cam');
+if (DEBUG && camParam) {
+  const v = camParam.split(',').map(Number);
+  if (v.length === 6 && v.every(Number.isFinite)) {
+    camera.position.set(v[0], v[1], v[2]);
+    controls.target.set(v[3], v[4], v[5]);
+  }
+}
 controls.update();
 
 // --- M0 geçici ışık (M4'te gerçek gece aydınlatmasıyla değişecek) ---
@@ -45,6 +56,9 @@ moon.position.set(-20, 40, 50);
 scene.add(moon);
 
 // --- Dünya ---
+scene.environment = createEnvironment(renderer);
+scene.environmentIntensity = 0.5;
+scene.add(createGround());
 scene.add(createPlaceholders());
 
 // --- Resize ---

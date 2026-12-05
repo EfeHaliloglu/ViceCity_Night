@@ -1,4 +1,4 @@
-# 🎯 NEON SAHİL — Milestones (Kilometre Taşları)
+﻿# 🎯 NEON SAHİL — Milestones (Kilometre Taşları)
 
 > Bu dosya `ROADMAP.md`'nin **uygulama planıdır**. Roadmap "ne yapılacak"ı anlatır; burası "hangi sırayla, neyi gösterince bitti sayılır, nerede risk var"ı anlatır.
 > Tema sabit: **80'ler Miami / Vice City, gece, tek sahil yolu, solda neon binalar, sağda deniz + iskele + tekneler, akan trafik, model dışı siyah.**
@@ -256,7 +256,7 @@ Temadan sapmayan, planı güçlendiren küçük kararlar:
 | Milestone | Durum | Not |
 |---|---|---|
 | M0 Temel Altyapı | ✅ Tamam | Build temiz; headless ekran görüntüsüyle yerleşim doğrulandı |
-| M1 Sokak Omurgası | ⬜ Başlamadı | |
+| M1 Sokak Omurgası | ✅ Tamam | Draw call 21 (<40); asfalt+ıslak birikinti, çizgiler, zebra, bordür, kaldırımlar, duvar/korkuluk, rögar/ızgara; headless ekran görüntüsüyle doğrulandı |
 | M2 Bina Cephesi | ⬜ Başlamadı | |
 | M3 Neon Kimliği | ⬜ Başlamadı | |
 | M4 Gece Atmosferi | ⬜ Başlamadı | |
@@ -267,3 +267,4 @@ Temadan sapmayan, planı güçlendiren küçük kararlar:
 | M9 Optimizasyon & Teslim | ⬜ Başlamadı | |
 
 > Durum simgeleri: ⬜ Başlamadı · 🟨 Devam ediyor · ✅ Exit Gate geçildi
+
