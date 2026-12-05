@@ -314,3 +314,42 @@ export function getBlinds() {
     return t;
   });
 }
+
+/** Yumuşak radyal ışık dokusu (halo / glow) */
+export function getRadial() {
+  return cached('radial', () => {
+    const [c, ctx] = makeCanvas(128, 128);
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.3, 'rgba(255,255,255,0.4)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    return toTexture(c, { repeat: false });
+  });
+}
+
+/** Ahşap tahta damarı (gri tonlu; renk instance/vertex'ten gelir) */
+export function getWood() {
+  return cached('wood', () => {
+    const W = 256, H = 64;
+    const rng = createRng(808);
+    const [c, ctx] = makeCanvas(W, H);
+    ctx.fillStyle = '#b8b8b8';
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 38; i++) {
+      const v = rng.range(130, 215);
+      ctx.strokeStyle = `rgba(${v},${v},${v},0.55)`;
+      ctx.lineWidth = rng.range(0.6, 2);
+      const y = rng.range(0, H);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(W * 0.3, y + rng.range(-3, 3), W * 0.6, y + rng.range(-3, 3), W, y + rng.range(-2, 2));
+      ctx.stroke();
+    }
+    addNoise(ctx, W, H, rng, 14);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(0, 0, 3, H);
+    return toTexture(c);
+  });
+}

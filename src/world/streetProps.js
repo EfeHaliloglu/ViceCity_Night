@@ -54,7 +54,7 @@ export function createStreetProps() {
   // --- Lamba yerleşimi ---
   const lamps = [];
   for (let k = 0; k < 10; k++) lamps.push({ x: -57 + 12 * k, z: -4.45, dir: +1 }); // sol: kol yola (+Z)
-  for (let k = 0; k < 9; k++) lamps.push({ x: -48 + 12 * k, z: 4.45, dir: -1 }); // sağ: kol yola (-Z)
+  for (let k = 0; k < 9; k++) lamps.push({ x: k === 5 ? 7.5 : -48 + 12 * k, z: 4.45, dir: -1 }); // iskele girişi boş kalsın // sağ: kol yola (-Z)
   const N = lamps.length;
 
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();

@@ -7,7 +7,9 @@ import { createSky, moonDirection } from './world/sky.js';
 import { createStreetProps } from './world/streetProps.js';
 
 applyEdgeFade(); // fog chunk yaması: materyaller derlenmeden önce
-import { createPlaceholders } from './world/placeholders.js';
+import { createSea } from './world/sea.js';
+import { createPier } from './world/pier.js';
+import { createBoats } from './world/boats.js';
 import { createGround } from './world/ground.js';
 import { createBuildings } from './world/buildings.js';
 import { createNeonSigns } from './world/neonSigns.js';
@@ -82,7 +84,14 @@ const buildings = createBuildings();
 scene.add(buildings.group);
 const neon = createNeonSigns(buildings.info);
 scene.add(neon.group);
-scene.add(createPlaceholders());
+const sea = createSea([
+  ...neon.reflections,
+  ...Array.from({ length: 9 }, (_, k) => ({ x: k === 5 ? 7.5 : -48 + 12 * k, w: 0.2, color: 0xff9a3c })), // sağ kaldırım lambaları
+], moonDirection());
+scene.add(sea.mesh);
+scene.add(createPier().group);
+const boats = createBoats();
+scene.add(boats.group);
 
 // --- Resize ---
 window.addEventListener('resize', () => {
@@ -126,6 +135,8 @@ function frame() {
   neon.update(elapsed);
   props.update(elapsed);
   sky.update(elapsed);
+  sea.update(elapsed);
+  boats.update(elapsed);
   controls.update();
   renderer.render(scene, camera);
   if (stats) {

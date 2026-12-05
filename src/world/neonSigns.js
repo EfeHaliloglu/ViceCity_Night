@@ -8,11 +8,12 @@ import { GeoBatch } from '../utils/geometryHelpers.js';
 const F = LAYOUT.sidewalkLeft.zMin;
 const BASE = LAYOUT.curbHeight;
 const MAX_LETTERS = 20;
-const MAX_SIGNS = 32;
+const MAX_SIGNS = 48;
 
 const SANS = '"Arial Black", Impact, "Segoe UI Black", sans-serif';
 const SCRIPT = '"Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive';
 const STEEL = 0x6a707c;
+const PIER_X = LAYOUT.pier.x;
 const PANEL = 0x1a1424;
 
 const hash = (x) => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -179,6 +180,13 @@ const FIGURES = {
       { pts: [[-0.08, 1.95], [0.4, 2.25], [0.9, 2.1], [1.3, 1.7]], color: P.neonGreen },
     ],
   },
+  arrow: {
+    scale: 1, w: 0.5, h: 0.95,
+    curves: [
+      { pts: [[0, 0.95], [0, 0]], color: P.neonOrange, straight: true },
+      { pts: [[-0.26, 0.32], [0, 0], [0.26, 0.32]], color: P.neonOrange, straight: true },
+    ],
+  },
   cocktail: {
     scale: 0.95, w: 1.15, h: 1.7,
     curves: [
@@ -281,6 +289,7 @@ export function createNeonSigns(buildingInfo) {
   const signs = []; // { sid, kind, update(t) }
   const lights = [];
   const state = { flicker: true };
+  const reflections = []; // deniz shader'ı için: { x, w, color }
   let sidCounter = 0;
 
   // -------- yazı tabelası --------
@@ -405,6 +414,7 @@ export function createNeonSigns(buildingInfo) {
       const sg = textSign(d.text, { ...d, x: cx, y: cy, z, maxW: s.x1 - s.x0 - 0.7 });
       bandHardware(cx, cy, sg.textW, 0.62, z, zWall);
       if (si === 0) mainSid = sg.sid;
+      reflections.push({ x: cx, w: sg.textW, color: new THREE.Color(d.a).lerp(new THREE.Color(d.b ?? d.a), 0.5).getHex() });
       const sid = sg.sid;
       glow.add('floor', cx, BASE + 0.012, F + 1.8, Math.min(s.x1 - s.x0 + 2, 9), 4.6, d.a, sid, 1.0);
       glow.add('wall', cx, b.groundH + 1.2, F + 0.46, Math.min(sg.textW + 3.5, s.x1 - s.x0 + 2), 3.6, d.a, sid, 0.7);
@@ -426,6 +436,7 @@ export function createNeonSigns(buildingInfo) {
       finHardware(cx, y0, y1, zWall);
       const f = figureSign(fig, cx, b.roofY + 3.05, zWall + 0.22);
       const ts = textSign(word, { font: SANS, vertical: true, spacing: 0, a: wcol, em: 0.46, x: cx, y: b.roofY + 1.55, z: zWall + 0.2, anim: { type: 'buzz' } });
+      reflections.push({ x: cx, w: 0.9, color: wcol });
       glow.add('wall', cx, b.roofY + 2.6, zWall + 0.4, 3.2, 5.6, wcol, ts.sid, 0.45);
       glow.add('wall', cx, b.roofY + 4.0, zWall + 0.42, 2.6, 2.6, fig === 'cocktail' ? P.neonCyan : P.neonPink, f.sid, 0.6);
     }
@@ -450,6 +461,26 @@ export function createNeonSigns(buildingInfo) {
     }
   });
 
+
+  // ---- İskele girişi: BOAT RENTALS kapısı (iki yüzlü yazı + aşağı neon oklar) ----
+  {
+    const px = PIER_X, pz = 6.9, bw = 4.4;
+    for (const sx of [-1, 1]) hw.ext(px + sx * (bw / 2) - 0.07, px + sx * (bw / 2) + 0.07, 0, 3.9, pz - 0.07, pz + 0.07, STEEL);
+    hw.ext(px - bw / 2, px + bw / 2, 3.05, 4.05, pz - 0.06, pz + 0.06, PANEL);
+    const t = 0.04;
+    hw.ext(px - bw / 2, px + bw / 2, 3.05, 3.05 + t, pz - 0.09, pz + 0.09, STEEL);
+    hw.ext(px - bw / 2, px + bw / 2, 4.05 - t, 4.05, pz - 0.09, pz + 0.09, STEEL);
+    const o = { font: SANS, spacing: 0.12, a: P.neonCyan, em: 0.34, x: px, y: 3.55, maxW: 3.8, anim: { type: 'buzz' } };
+    const front = textSign('BOAT RENTALS', { ...o, z: pz + 0.1 });
+    const back = textSign('BOAT RENTALS', { ...o, z: pz - 0.1 });
+    back.mesh.rotation.y = Math.PI;
+    for (const ax of [-1.35, 1.35]) figureSign('arrow', px + ax, 1.95, pz);
+    glow.add('wall', px, 3.55, pz + 0.4, 6.5, 2.6, P.neonCyan, front.sid, 0.7);
+    glow.add('floor', px, BASE + 0.012, pz + 0.6, 6.5, 4.5, P.neonCyan, front.sid, 0.7);
+    reflections.push({ x: px, w: 3.4, color: P.neonCyan });
+    void back;
+  }
+
   // ---- birleşik mesh'ler ----
   const hwGeo = hw.build();
   if (hwGeo) {
@@ -466,5 +497,5 @@ export function createNeonSigns(buildingInfo) {
   }
   update(0);
 
-  return { group, update, state, lights, signCount: signs.length };
+  return { group, update, state, lights, reflections, signCount: signs.length };
 }

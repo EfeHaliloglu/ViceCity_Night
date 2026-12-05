@@ -260,7 +260,7 @@ Temadan sapmayan, planı güçlendiren küçük kararlar:
 | M2 Bina Cephesi | ✅ Tamam | 8 bina + 2 ara sokak; bina draw call ~6 (toplam 23 < 80), 49k üçgen; gerçek pencere derinliği, kavisli balkon, yuvarlak kule, tente, dükkan iç mekânları. Tabela slotları M3 için `window.__buildingInfo` içinde |
 | M3 Neon Kimliği | ✅ Tamam | 12+ canvas tabela (harf bazlı shader animasyonu: bozuk harf, sıralı yanma, pembe↔camgöbeği), 4 tüp figür (flamingo, 2 palmiye, kokteyl), montaj braketleri, OPEN/VACANCY, 6 gerçek PointLight + sahte glow decal; draw call ~30-42 |
 | M4 Gece Atmosferi | ✅ Tamam | Gradyan kubbe + 900 parıldayan yıldız + halo'lu ay; tek gölge ışığı (ay DirectionalLight); 19 retro sokak lambası (InstancedMesh) + ışık havuzları + halo + böcek partikülleri; 4 SpotLight (toplam gerçek ışık 10); FogExp2 + sahne kenarlarında siyaha erime (fog chunk yaması); draw call ~56-62 |
-| M5 Deniz Cephesi | ⬜ Başlamadı | |
+| M5 Deniz Cephesi | ✅ Tamam | Shader deniz (3 dalga, Fresnel+gökyüzü, ay yansıma yolu, neon/lamba yansıma şeritleri, duvar köpüğü, kenar erimesi); ahşap iskele (instanced tahta/kazık, halat korkuluk, T-baş, kulübe, bank, lamba, can simidi); BOAT RENTALS kapısı + neon oklar; 4 tekne (hız teknesi iskelede, yat açıkta, kayık, seyir halinde cruiser + seyir fenerleri) pitch/roll/heave ile; draw call ~70-75, 126k üçgen |
 | M6 Canlı Sokak | ⬜ Başlamadı | |
 | M7 Yoğunluk & Tema Ekleri | ⬜ Başlamadı | |
 | M8 Sinematik Cila | ⬜ Başlamadı | |
