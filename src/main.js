@@ -5,6 +5,7 @@ import { CAMERA, RENDERER, TIMING, FOG, MOON } from './config.js';
 import { applyEdgeFade } from './world/edgeFade.js';
 import { createSky, moonDirection } from './world/sky.js';
 import { createStreetProps } from './world/streetProps.js';
+import { createPost } from './post/effects.js';
 
 applyEdgeFade(); // fog chunk yaması: materyaller derlenmeden önce
 import { createSea } from './world/sea.js';
@@ -51,7 +52,7 @@ controls.enableDamping = true;
 controls.minDistance = CAMERA.minDistance;
 controls.maxDistance = CAMERA.maxDistance;
 controls.maxPolarAngle = CAMERA.maxPolarAngle;
-// Debug: ?cam=x,y,z,tx,ty,tz ile kamerayı ayarla (ekran görüntüleri için)
+// Debug: ?cam=x,y,z,tx,ty,tz ile kamerayı ayarla (ekran görüntüleri için). ?nointro girişi atlar.
 const camParam = new URLSearchParams(location.search).get('cam');
 if (DEBUG && camParam) {
   const v = camParam.split(',').map(Number);
@@ -61,6 +62,22 @@ if (DEBUG && camParam) {
   }
 }
 controls.update();
+
+// --- Sinematik giriş: denizden binalara 4.8 sn kayma, sonra kontrol kullanıcıda ---
+const INTRO = { dur: 4.8, from: { pos: new THREE.Vector3(-34, 5, 46), target: new THREE.Vector3(-14, 5, -6) } };
+const intro = { active: !(DEBUG && (camParam || new URLSearchParams(location.search).has('nointro'))), t: 0 };
+const introEnd = { pos: camera.position.clone(), target: controls.target.clone() };
+function endIntro() {
+  if (!intro.active) return;
+  intro.active = false;
+  controls.enabled = true;
+}
+if (intro.active) {
+  controls.enabled = false;
+  camera.position.copy(INTRO.from.pos);
+  controls.target.copy(INTRO.from.target);
+  for (const ev of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(ev, endIntro, { once: false });
+}
 
 // --- Gece aydınlatması ---
 scene.fog = new THREE.FogExp2(FOG.color, FOG.density);
@@ -105,11 +122,19 @@ const traffic = createTraffic();
 scene.add(traffic.group);
 window.__traffic = traffic; // debug / soak testi
 
+// --- Post-processing ---
+const post = createPost(renderer, scene, camera);
+renderer.info.autoReset = false; // composer çok geçişli: sayaçlar kare başında sıfırlanır
+
+// V: VHS modu aç/kapa (arayüz yazısı yok)
+window.addEventListener('keydown', (e) => { if (e.code === 'KeyV' && !e.repeat) post.toggleVhs(); });
+
 // --- Resize ---
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  post.setSize(window.innerWidth, window.innerHeight);
 });
 
 // --- Debug (yalnızca ?debug) ---
@@ -129,6 +154,14 @@ if (DEBUG) {
   window.__info = info;
   gui.add(neon.state, 'flicker').name('neon flicker');
   gui.add(traffic.state, 'density', 0.3, 2.5, 0.1).name('traffic density');
+  const fx = gui.addFolder('post');
+  fx.add(post.bloom, 'strength', 0, 3, 0.01).name('bloom strength');
+  fx.add(post.bloom, 'radius', 0, 1.5, 0.01).name('bloom radius');
+  fx.add(post.bloom, 'threshold', 0, 2, 0.01).name('bloom threshold');
+  fx.add(post.grade.uniforms.uVignette, 'value', 0, 1.5, 0.01).name('vignette');
+  fx.add(post.grade.uniforms.uGrain, 'value', 0, 0.3, 0.005).name('grain');
+  fx.add(post.grade.uniforms.uGrade, 'value', 0, 1, 0.01).name('color grade');
+  fx.add(post.state, 'vhs').name('VHS (V)').onChange((v) => post.toggleVhs(v));
 }
 
 // Soak testi (?debug&soak=<saniye>): sahne çizmeden trafiği hızlandırıp çarpışma/havuz sızıntısı kontrolü
@@ -174,8 +207,17 @@ function frame() {
   traffic.tick(dt, elapsed);
   palms.update(elapsed);
   backdrop.update(elapsed);
+  if (intro.active) {
+    intro.t += dt;
+    const k = Math.min(1, intro.t / INTRO.dur);
+    const e = k * k * (3 - 2 * k) * (1 - 0.0) ; // smoothstep
+    camera.position.lerpVectors(INTRO.from.pos, introEnd.pos, e);
+    controls.target.lerpVectors(INTRO.from.target, introEnd.target, e);
+    if (k >= 1) endIntro();
+  }
   controls.update();
-  renderer.render(scene, camera);
+  renderer.info.reset();
+  post.render(elapsed);
   if (stats) {
     stats.update();
     window.__info.calls = renderer.info.render.calls;
