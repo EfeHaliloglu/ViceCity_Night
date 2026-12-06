@@ -116,11 +116,61 @@ function sedanParts(taxi) {
   return { paint: p.build(), trim: t.build(), lights: l.build(), L, W, wheelbase: [1.6, -1.55], radius: 0.32, head: { x: 0.68, y: 0.6, z: 2.56 }, tail: { x: 0.63, y: 0.75, z: -2.56 } };
 }
 
+const RED_L = new THREE.Color(0xff2a20).multiplyScalar(1.3);
+const BLUE_L = new THREE.Color(0x2a50ff).multiplyScalar(1.5);
+const WHITE_L = new THREE.Color(0xfff6e8).multiplyScalar(1.4);
+
+/** Polis arabası: kutu sedan gövdesi, siyah-beyaz kapılar, tepe çakarı (çakar halo'ları trafficSystem'de) */
+function policeParts() {
+  const m = sedanParts(false);
+  const t = new CarBatch(), l = new CarBatch();
+  for (const sx of [-1, 1]) t.ext(sx * 0.915, sx * 0.945, 0.46, 0.82, -1.55, 1.45, 0x14141a); // siyah kapı bandı
+  t.ext(-0.55, 0.55, 1.43, 1.5, -0.7, 0.1, 0x1a1a22); // çakar tabanı
+  l.ext(-0.52, -0.04, 1.5, 1.6, -0.62, 0.02, RED_L);
+  l.ext(0.04, 0.52, 1.5, 1.6, -0.62, 0.02, BLUE_L);
+  const tb = t.build(), lb = l.build();
+  m.trim = mergeGeometries([m.trim, tb], false);
+  m.lights = mergeGeometries([m.lights, lb], false);
+  m.siren = [{ x: -0.3, y: 1.7, z: -0.3, c: 'red' }, { x: 0.3, y: 1.7, z: -0.3, c: 'blue' }];
+  return m;
+}
+
+/** Ambulans: yüksek kutu kasa, kırmızı şerit, tepe lambaları */
+function ambulance() {
+  const p = new CarBatch(), t = new CarBatch(), l = new CarBatch();
+  const L = 5.6, W = 2.0;
+  p.prof([[-2.8, 0.38], [2.8, 0.38], [2.8, 0.92], [2.0, 1.0], [-2.8, 1.0]], W, WHITE);
+  p.ext(-0.98, 0.98, 1.0, 2.2, -2.8, 0.72, WHITE); // kasa
+  p.ext(-0.9, 0.9, 1.72, 1.8, 0.72, 1.6, WHITE); // kabin tavanı
+  t.prof([[2.0, 1.0], [1.6, 1.72], [0.74, 1.74], [0.74, 1.0]], 1.8, GLASS, 0.02); // kabin camı
+  for (const sx of [-1, 1]) {
+    t.ext(sx * 0.99, sx * 1.01, 1.28, 1.5, -2.7, 0.7, 0xd02030); // yan şerit
+    t.ext(sx * 0.99, sx * 1.01, 1.55, 2.0, -1.55, -1.1, 0xd02030); // haç (dikey)
+    t.ext(sx * 0.99, sx * 1.01, 1.7, 1.85, -1.75, -0.9, 0xd02030); // haç (yatay)
+  }
+  t.ext(-0.6, 0.6, 2.2, 2.26, -0.2, 0.55, 0x1a1a22); // tavan lamba tabanı
+  l.ext(-0.58, -0.04, 2.26, 2.36, -0.15, 0.5, RED_L);
+  l.ext(0.04, 0.58, 2.26, 2.36, -0.15, 0.5, WHITE_L);
+  common(t, L, W, 2.8, -2.8);
+  for (const sx of [-1, 1]) {
+    l.ext(sx * 0.62, sx * 0.9, 0.62, 0.78, 2.79, 2.86, HEAD);
+    l.ext(sx * 0.86, sx * 0.97, 0.9, 1.3, -2.84, -2.79, TAIL);
+  }
+  return {
+    paint: p.build(), trim: t.build(), lights: l.build(), L, W, wheelbase: [1.75, -1.75], radius: 0.34,
+    head: { x: 0.76, y: 0.7, z: 2.88 }, tail: { x: 0.92, y: 1.1, z: -2.86 },
+    siren: [{ x: -0.3, y: 2.45, z: 0.2, c: 'red' }, { x: 0.3, y: 2.45, z: 0.2, c: 'white' }],
+  };
+}
+
 export const CAR_TYPES = {
   sports: { build: sports, weight: 3, paints: [0xe8e8f0, 0xe0508a, 0x20c0c0, 0x15151c, 0xc0202a, 0x9ea4b0] },
   cabrio: { build: cabrio, weight: 2, paints: [0xe8e8f0, 0xe0508a, 0x20c0c0, 0xc0202a, 0x9ea4b0] },
   sedan: { build: () => sedanParts(false), weight: 4, paints: [0xe8e8f0, 0x15151c, 0x9ea4b0, 0x20c0c0, 0xc0202a, 0xe0508a] },
   taxi: { build: () => sedanParts(true), weight: 2, paints: [0xf2c01a] },
+  // acil durum araçları: rastgele spawn olmaz (weight 0); trafficSystem seyrek olay olarak yollar
+  police: { build: policeParts, weight: 0, slots: 2, special: true, paints: [0xeef0f6] },
+  ambulance: { build: ambulance, weight: 0, slots: 2, special: true, paints: [0xf6f6fa] },
 };
 
 /** 4 tekerleğin tek geometrisi (lastik + jant + kollar), eksen X, orijin merkez. */

@@ -2,14 +2,51 @@
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Vice City</title>
+    <meta name="description" content="80'ler Miami temalı, tamamen prosedürel Three.js gece sahil dioraması: neon tabelalar, ıslak asfalt yansımaları, akan trafik, iskele ve tekneler." />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Vice City — neon gece sahil dioraması" />
+    <meta property="og:description" content="Tamamen kodla üretilmiş 80'ler Miami gece sahili. Tarayıcıda çalışır, kurulum yok." />
+    <meta property="og:image" content="https://efehaliloglu.github.io/ViceCity_Night/og.png" />
+    <meta property="og:url" content="https://efehaliloglu.github.io/ViceCity_Night/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120818'/%3E%3Cpath d='M14 18l18 30 18-30' fill='none' stroke='%23ff2fa8' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M14 18l18 30 18-30' fill='none' stroke='%232ff3ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <style>
       html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-      canvas { display: block; }
+      canvas { display: block; touch-action: none; -webkit-tap-highlight-color: transparent; }
+      #boot {
+        position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(ellipse at 50% 60%, #1a0a28 0%, #000 70%); transition: opacity 0.9s ease;
+        font-family: "Arial Black", Impact, "Segoe UI Black", sans-serif; color: #fff;
+      }
+      #boot.done { opacity: 0; pointer-events: none; }
+      .b-inner { text-align: center; padding: 0 24px; }
+      .b-title {
+        font-size: clamp(32px, 9vw, 84px); letter-spacing: 0.18em; margin-right: -0.18em;
+        color: #ffd5f0; text-shadow: 0 0 6px #ff2fa8, 0 0 18px #ff2fa8, 0 0 42px #ff2fa8, 0 0 90px #b44bff;
+        animation: buzz 3.2s infinite;
+      }
+      .b-sub { margin-top: 10px; font-size: clamp(11px, 2.4vw, 15px); letter-spacing: 0.5em; margin-right: -0.5em; color: #9ff8ff; text-shadow: 0 0 8px #2ff3ff; text-transform: uppercase; }
+      .b-bar { width: min(320px, 70vw); height: 4px; margin: 26px auto 0; background: #ffffff18; border-radius: 4px; overflow: hidden; }
+      .b-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #ff2fa8, #2ff3ff); box-shadow: 0 0 12px #ff2fa8; transition: width 0.25s ease; }
+      .b-err { margin-top: 22px; font: 14px/1.5 system-ui, sans-serif; color: #ffb4d8; max-width: 440px; }
+      @keyframes buzz { 0%, 18%, 22%, 62%, 100% { opacity: 1; } 20% { opacity: 0.55; } 64% { opacity: 0.8; } 66% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .b-title { animation: none; } #boot { transition-duration: 0.01s; } }
+      #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 15; transition: opacity 0.5s ease-out; }
     </style>
   </head>
   <body>
+    <div id="boot">
+      <div class="b-inner">
+        <div class="b-title">VICE CITY</div>
+        <div class="b-sub" id="boot-sub">gece yükleniyor</div>
+        <div class="b-bar"><i id="boot-fill"></i></div>
+        <noscript><div class="b-err">Bu diorama JavaScript ve WebGL gerektirir.</div></noscript>
+      </div>
+    </div>
+    <div id="flash"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

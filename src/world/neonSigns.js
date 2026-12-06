@@ -290,6 +290,18 @@ export function createNeonSigns(buildingInfo) {
   const lights = [];
   const state = { flicker: true };
   const reflections = []; // deniz shader'ı için: { x, w, color }
+  // B7: tabelaya tıklayınca söner/yanar. Güç seviyesi yumuşak geçer; yanarken kısa bir "ateşleme" titremesi olur.
+  const power = new Float32Array(MAX_SIGNS).fill(1), powerTarget = new Float32Array(MAX_SIGNS).fill(1);
+  const pickables = [];
+  let lastT = 0;
+  const powerAt = (sid, t) => {
+    const p = power[sid];
+    if (p >= 0.999 || powerTarget[sid] < 0.5) return p;
+    return p * (hash(Math.floor(t * 6 + sid * 3)) > 0.35 ? 1 : 0.3); // ateşleme titremesi (≤ 6 Hz)
+  };
+  // A3: tabela çevresinde yumuşak sis parıltısı (Points; seviyeler sign güç/flicker ile birlikte hareket eder)
+  const halos = []; // { x, y, z, color, sid, size, k }
+  const addHalo = (x, y, z, color, sid, size, k = 0.3) => halos.push({ x, y, z, color: new THREE.Color(color), sid, size, k });
   let sidCounter = 0;
 
   // -------- yazı tabelası --------
@@ -317,6 +329,7 @@ export function createNeonSigns(buildingInfo) {
     mesh.renderOrder = 4;
     mesh.name = `sign:${text}`;
     group.add(mesh);
+    pickables.push({ mesh, sid });
     const lv = mat.uniforms.uLv.value;
     const tmp = new Float32Array(MAX_LETTERS);
     signs.push({
@@ -325,7 +338,8 @@ export function createNeonSigns(buildingInfo) {
         if (state.flicker) computeLevels(o.anim, t, Math.min(n, MAX_LETTERS), sid * 1.7 + 3, tmp);
         else tmp.fill(1);
         let sum = 0;
-        for (let i = 0; i < Math.min(n, MAX_LETTERS); i++) { lv[i] = tmp[i]; sum += tmp[i]; }
+        const pk = powerAt(sid, t);
+        for (let i = 0; i < Math.min(n, MAX_LETTERS); i++) { lv[i] = tmp[i] * pk; sum += tmp[i] * pk; }
         glowLevels[sid] = sum / Math.max(1, Math.min(n, MAX_LETTERS));
         if (o.b !== undefined && o.anim?.type === 'shift') mat.uniforms.uMix.value = 0.5 + 0.5 * Math.sin(t * 0.55);
       },
@@ -341,6 +355,7 @@ export function createNeonSigns(buildingInfo) {
     mesh.name = `figure:${name}`;
     group.add(mesh);
     const sid = sidCounter++;
+    pickables.push({ mesh, sid });
     signs.push({
       sid,
       update(t) {
@@ -349,6 +364,7 @@ export function createNeonSigns(buildingInfo) {
           const k = hash(Math.floor(t * 11 + sid * 5));
           lv = (hash(Math.floor(t * 0.6 + sid)) > 0.9 ? (k > 0.5 ? 1 : 0.25) : 1) * (0.96 + 0.04 * Math.sin(t * 5 + sid));
         }
+        lv *= powerAt(sid, t);
         mesh.material.color.setScalar(lv);
         glowLevels[sid] = lv;
       },
@@ -412,6 +428,7 @@ export function createNeonSigns(buildingInfo) {
       const cy = b.groundH - 0.45;
       const zWall = F + 0.14, z = F + 0.3;
       const sg = textSign(d.text, { ...d, x: cx, y: cy, z, maxW: s.x1 - s.x0 - 0.7 });
+      addHalo(cx, cy + BASE + 0.2, z + 0.9, new THREE.Color(d.a).lerp(new THREE.Color(d.b ?? d.a), 0.5), sg.sid, Math.min(sg.textW * 1.25 + 2, 10), 0.34);
       bandHardware(cx, cy, sg.textW, 0.62, z, zWall);
       if (si === 0) mainSid = sg.sid;
       reflections.push({ x: cx, w: sg.textW, color: new THREE.Color(d.a).lerp(new THREE.Color(d.b ?? d.a), 0.5).getHex() });
@@ -436,6 +453,7 @@ export function createNeonSigns(buildingInfo) {
       finHardware(cx, y0, y1, zWall);
       const f = figureSign(fig, cx, b.roofY + 3.05, zWall + 0.22);
       const ts = textSign(word, { font: SANS, vertical: true, spacing: 0, a: wcol, em: 0.46, x: cx, y: b.roofY + 1.55, z: zWall + 0.2, anim: { type: 'buzz' } });
+      addHalo(cx, b.roofY + BASE + 2.7, zWall + 0.9, wcol, ts.sid, 5.2, 0.3);
       reflections.push({ x: cx, w: 0.9, color: wcol });
       glow.add('wall', cx, b.roofY + 2.6, zWall + 0.4, 3.2, 5.6, wcol, ts.sid, 0.45);
       glow.add('wall', cx, b.roofY + 4.0, zWall + 0.42, 2.6, 2.6, fig === 'cocktail' ? P.neonCyan : P.neonPink, f.sid, 0.6);
@@ -472,6 +490,7 @@ export function createNeonSigns(buildingInfo) {
     hw.ext(px - bw / 2, px + bw / 2, 4.05 - t, 4.05, pz - 0.09, pz + 0.09, STEEL);
     const o = { font: SANS, spacing: 0.12, a: P.neonCyan, em: 0.34, x: px, y: 3.55, maxW: 3.8, anim: { type: 'buzz' } };
     const front = textSign('BOAT RENTALS', { ...o, z: pz + 0.1 });
+    addHalo(px, 3.55 + BASE, pz + 0.9, P.neonCyan, front.sid, 6.5, 0.3);
     const back = textSign('BOAT RENTALS', { ...o, z: pz - 0.1 });
     back.mesh.rotation.y = Math.PI;
     for (const ax of [-1.35, 1.35]) figureSign('arrow', px + ax, 1.95, pz);
@@ -491,11 +510,53 @@ export function createNeonSigns(buildingInfo) {
   }
   group.add(glow.build(glowLevels));
 
+  // sis parıltıları
+  const hpos = new Float32Array(halos.length * 3), hcol = new Float32Array(halos.length * 3), hsize = new Float32Array(halos.length);
+  halos.forEach((h, i) => { hpos.set([h.x, h.y, h.z], i * 3); hsize[i] = h.size; });
+  const hg = new THREE.BufferGeometry();
+  hg.setAttribute('position', new THREE.BufferAttribute(hpos, 3));
+  hg.setAttribute('color', new THREE.BufferAttribute(hcol, 3));
+  hg.setAttribute('aSize', new THREE.BufferAttribute(hsize, 1));
+  const hmat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    uniforms: { uScale: { value: 400 } },
+    vertexShader: `attribute float aSize; attribute vec3 color; uniform float uScale; varying vec3 vC; varying float vWX;
+      void main(){ vC = color; vec4 w = modelMatrix * vec4(position, 1.0); vWX = w.x; vec4 mv = viewMatrix * w; gl_PointSize = aSize * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vC; varying float vWX;
+      void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = pow(smoothstep(1.0, 0.0, r), 2.2); gl_FragColor = vec4(vC * a * (1.0 - smoothstep(50.0, 61.0, abs(vWX))), 1.0); }`,
+  });
+  const haloPts = new THREE.Points(hg, hmat);
+  haloPts.frustumCulled = false;
+  haloPts.renderOrder = 5;
+  haloPts.name = 'signHalos';
+  haloPts.onBeforeRender = (renderer) => {
+    const rt = renderer.getRenderTarget();
+    hmat.uniforms.uScale.value = (rt ? rt.height : renderer.getDrawingBufferSize(new THREE.Vector2()).y) * 0.5;
+  };
+  group.add(haloPts);
+
   function update(t) {
+    const dt = Math.min(0.1, Math.max(0, t - lastT));
+    lastT = t;
+    for (let i = 0; i < MAX_SIGNS; i++) {
+      const d = powerTarget[i] - power[i];
+      if (d !== 0) power[i] += Math.sign(d) * Math.min(Math.abs(d), dt * (d > 0 ? 3 : 7));
+    }
     for (const s of signs) s.update(t);
     for (const l of lights) l.light.intensity = l.base * glowLevels[l.sid];
+    for (let i = 0; i < halos.length; i++) {
+      const h = halos[i], k = h.k * glowLevels[h.sid];
+      hcol[i * 3] = h.color.r * k; hcol[i * 3 + 1] = h.color.g * k; hcol[i * 3 + 2] = h.color.b * k;
+    }
+    hg.attributes.color.needsUpdate = true;
   }
   update(0);
 
-  return { group, update, state, lights, reflections, signCount: signs.length };
+  /** Tıklanan tabela: söner ↔ yanar. Dönüş: yeni durum (true = yanık) */
+  function toggle(sid) {
+    powerTarget[sid] = powerTarget[sid] > 0.5 ? 0 : 1;
+    return powerTarget[sid] > 0.5;
+  }
+
+  return { group, update, state, lights, reflections, signCount: signs.length, pickables: pickables.map((p) => p.mesh), sidOf: (mesh) => pickables.find((p) => p.mesh === mesh)?.sid, toggle };
 }

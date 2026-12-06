@@ -146,8 +146,8 @@ export function createStreetProps() {
     // bozuk lamba titremesi
     let lv = 1;
     if (flicker.on) {
-      const k = hash(Math.floor(t * 12));
-      lv = hash(Math.floor(t * 0.5) + 9) > 0.55 ? (k > 0.45 ? 1 : 0.25) : 1;
+      const k = hash(Math.floor(t * 7)); // ≤ 7 Hz: ışığa duyarlı kullanıcılar için hızlı titreşim yok
+      lv = hash(Math.floor(t * 0.5) + 9) > 0.55 ? (k > 0.45 ? 1 : 0.3) : 1;
     }
     globes.setColorAt(flickerIdx, col.copy(SODIUM).multiplyScalar(2.2 * lv));
     globes.instanceColor.needsUpdate = true;
@@ -155,5 +155,5 @@ export function createStreetProps() {
   }
   update(0);
 
-  return { group, update, lights, lampCount: N, state: flicker };
+  return { group, update, lights, lampCount: N, state: flicker, lamps, globeY: BASE + GLOBE_Y, arm: ARM };
 }

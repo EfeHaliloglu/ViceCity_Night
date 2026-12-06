@@ -16,7 +16,7 @@ function tex(base, rx, ry) {
   return t;
 }
 
-export function createGround() {
+export function createGround(reflection) {
   const g = new THREE.Group();
   g.name = 'ground';
   const { xMin, xMax, curbHeight: CH, road } = LAYOUT;
@@ -41,6 +41,7 @@ export function createGround() {
     roughnessMap: tex(asphalt.roughnessMap, L / ASPHALT_TILE.w, 1),
     roughness: 1, metalness: 0.05, envMapIntensity: 1.4,
   });
+  reflection?.patch(roadMat, 'road'); // A1: ıslak yol yansıması
   const roadMesh = new THREE.Mesh(groundPlane(L, road.zMax - road.zMin), roadMat);
   roadMesh.position.set(cx, 0, 0);
   roadMesh.name = 'road';
@@ -74,19 +75,17 @@ export function createGround() {
   // --- Kaldırım üst yüzeyleri ---
   const topY = CH + 0.002;
   const tiles = getTiles();
-  const left = new THREE.Mesh(
-    groundPlane(L, leftZ[1] - leftZ[0]),
-    new THREE.MeshStandardMaterial({ map: tex(tiles, L / 2.4, (leftZ[1] - leftZ[0]) / 2.4), roughness: 0.78 })
-  );
+  const leftMat = new THREE.MeshStandardMaterial({ map: tex(tiles, L / 2.4, (leftZ[1] - leftZ[0]) / 2.4), roughness: 0.78 });
+  reflection?.patch(leftMat, 'side'); // yağmurda ıslanır
+  const left = new THREE.Mesh(groundPlane(L, leftZ[1] - leftZ[0]), leftMat);
   left.position.set(cx, topY, (leftZ[0] + leftZ[1]) / 2);
   left.name = 'sidewalkLeftTop';
   add(left, false);
 
   const boardwalk = getBoardwalk();
-  const right = new THREE.Mesh(
-    groundPlane(L, rightZ[1] - rightZ[0]),
-    new THREE.MeshStandardMaterial({ map: tex(boardwalk, L / 3, (rightZ[1] - rightZ[0]) / 3), roughness: 0.7, envMapIntensity: 0.6 })
-  );
+  const rightMat = new THREE.MeshStandardMaterial({ map: tex(boardwalk, L / 3, (rightZ[1] - rightZ[0]) / 3), roughness: 0.7, envMapIntensity: 0.6 });
+  reflection?.patch(rightMat, 'side');
+  const right = new THREE.Mesh(groundPlane(L, rightZ[1] - rightZ[0]), rightMat);
   right.position.set(cx, topY, (rightZ[0] + rightZ[1]) / 2);
   right.name = 'sidewalkRightTop';
   add(right, false);

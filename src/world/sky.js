@@ -19,13 +19,24 @@ export function createSky() {
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: { top: { value: new THREE.Color(PALETTE.skyTop) }, horizon: { value: new THREE.Color(PALETTE.skyHorizon) },
-        glow: { value: new THREE.Color(0xff3fa0) } },
+        glow: { value: new THREE.Color(0xff3fa0) }, uTime: { value: 0 }, uCloud: { value: 0 }, uFlash: { value: 0 } },
       vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-      fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 glow; varying vec3 vDir;
+      fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 glow; uniform float uTime; uniform float uCloud; uniform float uFlash; varying vec3 vDir;
+        float h21(vec2 p){ p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }
+        float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(h21(i), h21(i + vec2(1.0,0.0)), f.x), mix(h21(i + vec2(0.0,1.0)), h21(i + vec2(1.0,1.0)), f.x), f.y); }
+        float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = p * 2.03 + 11.7; a *= 0.5; } return s; }
         void main(){
           float h = vDir.y;
           vec3 col = mix(horizon, top, pow(clamp(h, 0.0, 1.0), 0.45));
           col += glow * exp(-abs(h) * 7.0) * (0.07 + 0.10 * clamp(vDir.z, 0.0, 1.0));   // ufukta pembe-mor ışıma
+          // ince bulut şeritleri: şehir ışığıyla alttan pembe/mor aydınlanır; yağmurda kapanır
+          vec2 cp = vDir.xz / max(vDir.y + 0.16, 0.06) * 1.7 + vec2(uTime * 0.012, 3.1);
+          float cn = fbm(cp * vec2(1.0, 2.2));
+          float cm = smoothstep(0.50 - 0.18 * uCloud, 0.82 - 0.2 * uCloud, cn) * smoothstep(0.01, 0.2, h) * (1.0 - smoothstep(0.6, 0.95, h));
+          vec3 cc = mix(vec3(0.55, 0.12, 0.38), vec3(0.16, 0.12, 0.42), smoothstep(0.0, 0.5, h));
+          col += cc * cm * (0.3 + 0.45 * uCloud) * (0.6 + 0.4 * clamp(vDir.z * 0.5 + 0.5, 0.0, 1.0));
+          col += uFlash * (vec3(0.25, 0.26, 0.5) * (0.4 + cm * 1.4));
           col *= smoothstep(-0.04, 0.08, h);                                          // ufkun altı siyah
           col *= 1.0 - smoothstep(0.62, 0.97, abs(vDir.x));                           // kenarlar siyaha erir
           gl_FragColor = vec4(col, 1.0);
@@ -36,6 +47,7 @@ export function createSky() {
   dome.renderOrder = -10;
   dome.frustumCulled = false;
   dome.name = 'skyDome';
+  const domeMat = dome.material;
   group.add(dome);
 
   // --- Yıldızlar ---
@@ -61,13 +73,13 @@ export function createSky() {
   sg.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
   const starMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
-    uniforms: { uTime: { value: 0 }, uPR: { value: Math.min(window.devicePixelRatio, 2) } },
-    vertexShader: `attribute float aSize; attribute float aPhase; attribute vec3 aTint; uniform float uTime; uniform float uPR;
+    uniforms: { uTime: { value: 0 }, uPR: { value: Math.min(window.devicePixelRatio, 2) }, uVis: { value: 1 } },
+    vertexShader: `attribute float aSize; attribute float aPhase; attribute vec3 aTint; uniform float uTime; uniform float uPR; uniform float uVis;
       varying vec3 vTint; varying float vA;
       void main(){
         vec3 d = normalize(position);
         float tw = 0.65 + 0.35 * sin(uTime * (1.5 + aPhase * 0.4) + aPhase * 7.0);
-        vA = tw * smoothstep(0.1, 0.35, d.y) * (1.0 - smoothstep(0.6, 0.9, abs(d.x)));
+        vA = tw * uVis * smoothstep(0.1, 0.35, d.y) * (1.0 - smoothstep(0.6, 0.9, abs(d.x)));
         vTint = aTint;
         gl_PointSize = aSize * uPR * (0.8 + 0.4 * tw);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
@@ -108,5 +120,64 @@ export function createSky() {
   moon.name = 'moon';
   group.add(moon);
 
-  return { group, update(t) { starMat.uniforms.uTime.value = t; } };
+  // --- Kayan yıldız (A4): seyrek, kısa; kuyruk Points ile ---
+  const TRAIL = 16;
+  const sp = new Float32Array(TRAIL * 3), sa = new Float32Array(TRAIL);
+  const shg = new THREE.BufferGeometry();
+  shg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  shg.setAttribute('aAlpha', new THREE.BufferAttribute(sa, 1));
+  const shMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    uniforms: { uPR: { value: Math.min(window.devicePixelRatio, 2) } },
+    vertexShader: `attribute float aAlpha; uniform float uPR; varying float vA;
+      void main(){ vA = aAlpha; gl_PointSize = (1.5 + 3.5 * aAlpha) * uPR; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(1.0, 0.0, r) * vA; gl_FragColor = vec4(vec3(0.85, 0.92, 1.0) * a * 1.6, a); }`,
+  });
+  const shoot = new THREE.Points(shg, shMat);
+  shoot.frustumCulled = false;
+  shoot.renderOrder = -7;
+  shoot.name = 'shootingStar';
+  group.add(shoot);
+  const srng = createRng(5150);
+  const star = { next: 14, t0: -1, a: new THREE.Vector3(), v: new THREE.Vector3(), dur: 0.9, enabled: true };
+  function updateShoot(t) {
+    if (star.t0 < 0 && star.enabled && t > star.next) {
+      star.t0 = t;
+      const side = srng.chance(0.6) ? -1 : 1; // çoğunlukla bina tarafı (varsayılan kameranın baktığı yön)
+      const az = srng.range(-0.55, 0.55);
+      const el = srng.range(0.38, 0.62);
+      star.a.set(Math.sin(az), el, side * Math.cos(az)).normalize().multiplyScalar(130);
+      const dir = new THREE.Vector3(srng.chance(0.5) ? 1 : -1, -srng.range(0.25, 0.5), 0).normalize();
+      star.v.copy(dir).multiplyScalar(srng.range(60, 90));
+      star.dur = srng.range(0.7, 1.1);
+    }
+    let on = false;
+    if (star.t0 >= 0) {
+      const u = (t - star.t0) / star.dur;
+      if (u >= 1) { star.t0 = -1; star.next = t + srng.range(22, 55); }
+      else {
+        on = true;
+        const env = Math.sin(u * Math.PI);
+        for (let i = 0; i < TRAIL; i++) {
+          const back = i * 0.014;
+          sp[i * 3] = star.a.x + star.v.x * (u * star.dur - back);
+          sp[i * 3 + 1] = star.a.y + star.v.y * (u * star.dur - back);
+          sp[i * 3 + 2] = star.a.z + star.v.z * (u * star.dur - back);
+          sa[i] = env * Math.pow(1 - i / TRAIL, 1.6);
+        }
+        shg.attributes.position.needsUpdate = true;
+        shg.attributes.aAlpha.needsUpdate = true;
+      }
+    }
+    shoot.visible = on;
+  }
+  shoot.visible = false;
+
+  return {
+    group,
+    update(t) { starMat.uniforms.uTime.value = t; domeMat.uniforms.uTime.value = t; updateShoot(t); },
+    /** Yağmur/kapalı hava: 0..1 (bulut örtüsü artar, yıldızlar söner) */
+    setOvercast(v) { domeMat.uniforms.uCloud.value = v; starMat.uniforms.uVis.value = 1 - 0.92 * v; star.enabled = v < 0.2; },
+    setFlash(v) { domeMat.uniforms.uFlash.value = v; },
+  };
 }

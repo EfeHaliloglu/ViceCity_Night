@@ -180,7 +180,73 @@ export function createBuildings() {
   blindMesh.name = 'windowBlinds';
   group.add(blindMesh);
 
-  return { group, info };
+  // B2: yaşayan pencereler — TV pencereleri titrer, bazı pencereler yavaşça açılıp kapanır, perdeden gölge geçer.
+  const lrng = createRng(SEED + 4242);
+  const life = lit.map((w, i) => ({
+    i, tv: w.color === 0x6ab4ff, blind: !!w.blind,
+    base: new THREE.Color(w.color).multiplyScalar(w.glow),
+    level: 1, target: 1, next: lrng.range(20, 260), ph: lrng.range(0, 100),
+  }));
+  const tvAlt = new THREE.Color(0xc060ff);
+  const folkIdx = [];
+  lit.forEach((w, i) => { if (!w.blind && w.color !== 0x6ab4ff && w.w > 0.5 && folkIdx.length < 7 && lrng.chance(0.12)) folkIdx.push(i); });
+  const folk = new THREE.InstancedMesh(
+    planeGeo,
+    new THREE.MeshBasicMaterial({ color: 0x140812, transparent: true, opacity: 0.88, depthWrite: false }),
+    Math.max(1, folkIdx.length)
+  );
+  folk.count = folkIdx.length;
+  folk.name = 'windowSilhouettes';
+  folk.renderOrder = 1;
+  folkIdx.forEach((_, k) => folk.setMatrixAt(k, new THREE.Matrix4().makeScale(0, 0, 0)));
+  group.add(folk);
+  const folkState = folkIdx.map(() => ({ next: lrng.range(8, 60), t0: -1, dur: 0, dir: 1 }));
+  const hz = (x) => { const t = Math.sin(x * 127.1) * 43758.5453; return t - Math.floor(t); };
+  const tmpc = new THREE.Color();
+  let calm = false;
+
+  function update(t, dt) {
+    let dirty = false;
+    for (const L of life) {
+      if (!L.blind && !calm && t > L.next) {
+        L.target = L.target > 0.5 ? 0 : 1;
+        L.next = t + (L.target ? lrng.range(40, 200) : lrng.range(30, 150));
+      }
+      let moved = false;
+      if (L.level !== L.target) {
+        const step = dt * 2.5;
+        L.level = Math.abs(L.target - L.level) <= step ? L.target : L.level + Math.sign(L.target - L.level) * step;
+        moved = true;
+      }
+      if (L.tv || moved) {
+        let f = 1;
+        if (L.tv && !calm) {
+          const n = hz(Math.floor(t * 5 + L.ph)), n2 = hz(Math.floor(t * 1.3 + L.ph * 2));
+          f = 0.55 + 0.45 * (0.65 * n + 0.35 * Math.sin(t * 2.1 + L.ph));
+          tmpc.copy(L.base).lerp(tvAlt, n2 > 0.8 ? 0.45 : 0);
+        } else tmpc.copy(L.base);
+        litMesh.setColorAt(L.i, tmpc.multiplyScalar(f * L.level));
+        dirty = true;
+      }
+    }
+    if (dirty) litMesh.instanceColor.needsUpdate = true;
+    // gölge figürleri: pencere boyunca yavaşça yürür
+    let fdirty = false;
+    folkIdx.forEach((wi, k) => {
+      const st = folkState[k], w = lit[wi], L = life[wi];
+      if (st.t0 < 0 && !calm && t > st.next && L.level > 0.99) { st.t0 = t; st.dur = lrng.range(3, 5.5); st.dir = lrng.chance(0.5) ? 1 : -1; }
+      if (st.t0 >= 0) {
+        const u = (t - st.t0) / st.dur;
+        if (u >= 1 || L.level < 0.99) { st.t0 = -1; st.next = t + lrng.range(25, 90); place(folk, k, w.x, w.y, w.z, 0, 0, 0); fdirty = true; return; }
+        const dx = st.dir * (u - 0.5) * 0.7 * w.w;
+        place(folk, k, w.x + dx * Math.cos(w.ry), w.y - w.h * 0.12, w.z - dx * Math.sin(w.ry) + 0.004, w.w * 0.2, w.h * 0.68, w.ry);
+        fdirty = true;
+      }
+    });
+    if (fdirty) folk.instanceMatrix.needsUpdate = true;
+  }
+
+  return { group, info, update, setCalm(v) { calm = v; } };
 }
 
 function mergeSimple(list) {

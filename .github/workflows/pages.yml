@@ -28,6 +28,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Çevrimdışı tek dosya (ViceCity.html) Pages'e eklenir
+        run: |
+          npm run build:single
+          cp dist-single/ViceCity.html dist/ViceCity.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
