@@ -209,19 +209,6 @@ M0 ─► M1 ─► M2 ─► M3 ─┐
 
 ---
 
-## M10 — Cila Paketi  *(v1.1)*
-**Hedef:** Sahneyi yaşatmak ve ürün olarak cilalamak (ROADMAP dışı ek paket; tüm kurallar geçerli: dış asset yok, ≤ 10 gerçek ışık, bütçe).
-
-- [x] **A:** ıslak yol yansıması (A1), anamorfik flare (A2), lamba konisi + kıyı sisi (A3), bulut / kayan yıldız / kuş (A4), yağmur modu (A5), rögar buharı (A6)
-- [x] **B:** yayalar (B1), yaşayan pencereler (B2), fren lambası + polis + ambulans (B3), köpük izi / halkalar / yunus / uzak gemiler / fener (B4), helikopter + arama ışığı (B5), havai fişek (B6), tabela tıklama (B7)
-- [x] **C:** yükleme ekranı (C1), dikey ekran (C2), adaptif kalite (C3), fotoğraf + tam ekran (C4), hareket azaltma (C5)
-- [x] **D:** çevrimdışı dosya Pages'te (D1), favicon + meta + OG (D2), tarayıcıda doğrulama (D3), temizlik (D4), doküman + sürümleme (D5), `npm run check` (D6)
-- [ ] ~~C6 prosedürel ses~~ — kullanıcı kararıyla yapılmadı
-
-**Exit Gate:** `npm run check` yeşil (konsol temiz, ≤ 250 draw call, 10 ışık, soak'ta çarpışma yok).
-
----
-
 ## 2. Sürüm Etiketleri
 
 | Sürüm | İçerik | Ne zaman |
@@ -231,7 +218,6 @@ M0 ─► M1 ─► M2 ─► M3 ─┐
 | `v0.5` | + M4 + M5 — gece, deniz, iskele | M5 sonu |
 | `v0.8` | + M6 + M7 — trafikli, dolu sahne | M7 sonu |
 | `v1.0` | + M8 + M9 — cilalı ve optimize | M9 sonu |
-| `v1.1` | + M10 — yaşayan, yağmurlu, yansımalı cila paketi | M10 sonu |
 
 ---
 
@@ -279,7 +265,6 @@ Temadan sapmayan, planı güçlendiren küçük kararlar:
 | M7 Yoğunluk & Tema Ekleri | ✅ Tamam | 10 + 2 saksı palmiye (halkalı gövde, yelpaze yaprak, vertex shader rüzgârı, dipte pembe/mor aşağıdan aydınlatma); telefon kulübesi (içi aydınlık), musluk, çöp kovası, gazete otomatı, bank, kadife ip + kırmızı halı, kafe masaları, park etmiş araç, scooter, bisiklet, kum şeridi + cankurtaran kulübesi, ara sokak yangın merdiveni; opsiyonel: uzak gökdelen silüetleri + yavaş geçen uçak; draw call ~75-106, ~178k üçgen |
 | M8 Sinematik Cila | ✅ Tamam | MSAA'lı HDR hedef → UnrealBloom (0.65/0.5/1.0; Roadmap'in 1.1/0.6/0.75 değeri duvarları yıkadığı için kısıldı) → vignette + film grain + renk düzeltme + VHS (`V`) → OutputPass; debug GUI 'post' klasörü; 4.8 sn sinematik giriş (tıklama/tuşla atlanır). Kullanıcı isteğiyle HUD, `C` kamera presetleri ve `Space` orbit yok, yalnızca serbest kamera. Draw call ~118-147 |
 | M9 Optimizasyon & Doğrulama | ✅ Tamam | Bütçe: ≤147 draw call (<250), ~246k üçgen (<600k), 10 gerçek ışık, 1 gölge ışığı. Soak 300 sn: minGap 11.97 m, 24 slotluk havuz sabit, sızıntı yok. Sekme gizliyken döngü durur, delta 0.1 sn ile sınırlı; CanvasTexture'lar cache'li; tüm tabela isimleri kurgusal. Yeni kod yok; yalnızca doğrulama. Tarayıcıda gerçek FPS ve konsol çıktısı elle doğrulanmadı (headless SwiftShader) |
-| M10 Cila Paketi (v1.1) | ✅ Tamam | Islak yola düzlemsel yansıma, anamorfik flare, ışık konileri/kıyı sisi/buhar, bulut + kayan yıldız + kuşlar, yağmur modu (`R`), yaşayan pencereler, yayalar (yaya geçidinde araçlar durur), polis/ambulans + fren lambaları, helikopter arama ışığı, köpük izi/yunus/uzak gemiler/fener, havai fişek, tabela tıklama, yükleme ekranı, dikey ekran uyumu, adaptif kalite, fotoğraf (`P`) / tam ekran (`F`), `prefers-reduced-motion`, favicon/OG, `npm run check` duman testi. Ses bilinçli olarak yapılmadı. Draw call ≤ ~190 (<250), ~345k üçgen, 10 gerçek ışık |
 
 > Durum simgeleri: ⬜ Başlamadı · 🟨 Devam ediyor · ✅ Exit Gate geçildi
 
